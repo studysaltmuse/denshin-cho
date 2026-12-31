@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b2119">
+<meta name="description" content="モールス信号を打って・聞いて覚える電信帖。電鍵を叩く長さで短点と長点、紙テープに残る通信記録、文字の解放と朱・金の印、位6段階。">
+<title>電信帖（Denshin-chō）— 打って、聞いて、覚えるモールス</title>
+<style>
+:root{
+  color-scheme:dark;
+  --paper:#f4e9d2; --paper-dim:#e7d7b8; --ink:#2b2119; --walnut:#3d2c20;
+  --bg:#211912; --surface:#2e2318; --surface-2:#382b1e; --line:#57432f;
+  --text:#f1e6cf; --muted:#c9b48d; --brass:#d9a441; --brass-ink:#3a2a08;
+  --shu:#c8452c; --ok:#7fb069; --focus:#ffd479;
+  --r-s:8px; --r-m:12px; --r-l:16px;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;
+  line-height:1.65;font-size:16px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brass);color:var(--brass-ink);padding:12px 16px;z-index:10;border-radius:0 0 var(--r-s) 0}
+.skip:focus{left:0;min-height:48px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+.eyebrow{color:var(--brass);font-size:13px;letter-spacing:.18em;margin:0 0 4px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:700;line-height:1.15}
+h1 .en{display:block;font-size:13px;letter-spacing:.28em;color:var(--muted);font-family:inherit;margin-top:6px}
+.lede{color:var(--muted);max-width:34em;margin:8px 0 0}
+.rankbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:12px 16px;box-shadow:var(--shadow);min-width:220px}
+.rankbox .rank{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;color:var(--brass)}
+.rankbox .sub{color:var(--muted);font-size:13px}
+.bar{height:8px;background:var(--bg);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);border-radius:99px;transition:width .3s ease}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.pill b{font-variant-numeric:tabular-nums;color:var(--brass)}
+/* 紙テープ */
+.tape-wrap{margin:20px 0 4px}
+.tape-label{font-size:13px;color:var(--muted);letter-spacing:.12em;margin-bottom:6px}
+.tape{
+  background:var(--paper);color:var(--ink);border-radius:6px;min-height:64px;
+  padding:10px 14px;display:flex;align-items:center;gap:14px;overflow-x:auto;
+  box-shadow:var(--shadow);position:relative;
+  background-image:radial-gradient(circle at 8px 50%,transparent 3px,transparent 3.5px);
+  scrollbar-width:thin;
+}
+.tape::before,.tape::after{content:"";position:absolute;left:0;right:0;height:10px;
+  background-image:radial-gradient(circle,var(--bg) 2.6px,transparent 3px);background-size:22px 10px;background-repeat:repeat-x;opacity:.85}
+.tape::before{top:2px}.tape::after{bottom:2px}
+.tape .empty{color:#7a6a4f;font-size:14px;padding:6px 2px}
+.entry{text-align:center;flex:0 0 auto;padding:4px 2px}
+.entry .ch{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;font-weight:700;line-height:1.1}
+.entry .cd{font-size:15px;letter-spacing:.14em;line-height:1.2}
+.entry.ng .ch{color:var(--shu)}
+.entry .mark{font-size:11px;line-height:1}
+.entry.ok .mark{color:#4c7a3f}.entry.ng .mark{color:var(--shu)}
+/* タブ */
+.tabs{display:flex;gap:8px;margin:20px 0 0;flex-wrap:wrap}
+.tab{min-height:48px;padding:10px 20px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);padding:24px;margin-top:16px}
+.panel[hidden]{display:none}
+.target-row{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.target-char{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:88px;line-height:1;color:var(--paper);
+  background:var(--walnut);border:1px solid var(--line);border-radius:var(--r-l);width:136px;height:136px;display:grid;place-items:center}
+.target-meta{flex:1 1 240px}
+.target-meta .ask{font-size:18px;margin:0 0 4px}
+.target-meta .hintline{color:var(--muted);min-height:1.65em;margin:0}
+.buffer{font-size:40px;letter-spacing:.22em;min-height:64px;color:var(--brass);font-variant-numeric:tabular-nums;word-break:break-all}
+.buffer .ghost{color:var(--line)}
+.feedback{min-height:1.8em;font-size:17px;margin:8px 0 0}
+.feedback.ok{color:var(--ok)}.feedback.ng{color:#e88a72}
+/* 電鍵 */
+.keyzone{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-top:20px}
+.key{
+  flex:1 1 280px;min-height:120px;border-radius:var(--r-l);border:1px solid #8a6a2a;
+  background:linear-gradient(180deg,#4a3823,#38291a);color:var(--paper);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.key .knob{width:88px;height:34px;border-radius:99px;background:radial-gradient(ellipse at 50% 32%,#f0c66d,#b9822e 70%);box-shadow:0 4px 0 #6e4f16;transition:transform .05s ease}
+.key.down .knob{transform:translateY(4px);box-shadow:0 0 0 #6e4f16}
+.key .klabel{font-size:14px;color:var(--muted)}
+.lamp{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:#241a10;display:grid;place-items:center;color:var(--muted);font-size:12px;flex:0 0 auto}
+.lamp.on{background:radial-gradient(circle at 50% 42%,#ffe9a8,#d9a441 72%);color:var(--brass-ink);border-color:var(--brass)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:48px;padding:10px 18px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface-2);color:var(--text)}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
+.btn[aria-pressed="true"]{background:var(--walnut);border-color:var(--brass);color:var(--brass)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:14px;margin-top:14px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.choice{min-height:72px;font-size:34px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--surface-2);color:var(--paper)}
+.choice.correct{border-color:var(--ok);color:var(--ok)}
+.choice.wrong{border-color:var(--shu);color:#e88a72}
+.choice:disabled{opacity:.75;cursor:default}
+/* 帖 */
+.book-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.book-head h2{font-size:24px}
+.book-head p{color:var(--muted);margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:16px}
+.cell{background:var(--paper);color:var(--ink);border-radius:var(--r-m);padding:12px 10px 10px;position:relative;min-height:104px}
+.cell .ch{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;font-weight:700;line-height:1.1}
+.cell .cd{font-size:17px;letter-spacing:.16em}
+.cell .rec{font-size:12px;color:#6d5c40;font-variant-numeric:tabular-nums}
+.cell.locked{background:var(--surface-2);color:var(--muted)}
+.cell.locked .cd{letter-spacing:.05em;font-size:13px}
+.stamp{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-size:15px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;transform:rotate(-8deg)}
+.stamp.shu{border:2px solid var(--shu);color:var(--shu)}
+.stamp.gold{border:2px solid #a97b1c;color:#a97b1c;background:rgba(217,164,65,.16)}
+footer{margin-top:32px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:var(--paper);color:var(--ink);
+  padding:12px 20px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:92vw;text-align:center;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:640px){
+  .panel{padding:18px}
+  .target-char{width:104px;height:104px;font-size:64px}
+  .choices{grid-template-columns:repeat(2,1fr)}
+  .buffer{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">モールス信号の稽古帖</p>
+      <h1>電信帖<span class="en">DENSHIN-CHO — TAP, LISTEN, REMEMBER</span></h1>
+      <p class="lede">電鍵を短く叩けば短点（・）、長く押せば長点（−）。打って覚え、聞いて当てる。文字は正解するほど解放され、帖に朱と金の印が付いていきます。</p>
+    </div>
+    <div class="rankbox" aria-label="位と進み具合">
+      <div class="rank" id="rankName">見習い通信士</div>
+      <div class="sub" id="rankSub">次の位まで あと10回</div>
+      <div class="bar" aria-hidden="true"><i id="rankBar" style="width:0%"></i></div>
+    </div>
+  </header>
+
+  <div class="stats" id="stats" aria-label="記録"></div>
+
+  <div class="tape-wrap">
+    <div class="tape-label">紙テープ — 直近の通信</div>
+    <div class="tape" id="tape" aria-live="off"><span class="empty">まだ通信がありません。電鍵を叩くと、ここに文字と符号が刻まれます。</span></div>
+  </div>
+
+  <main id="main">
+    <div class="tabs" role="tablist" aria-label="稽古の向き">
+      <button class="tab" role="tab" id="tab-key" aria-selected="true" aria-controls="panel-key" type="button">打つ</button>
+      <button class="tab" role="tab" id="tab-listen" aria-selected="false" aria-controls="panel-listen" type="button">聞く・光る</button>
+      <button class="tab" role="tab" id="tab-book" aria-selected="false" aria-controls="panel-book" type="button">文字の帖</button>
+    </div>
+
+    <section class="panel" id="panel-key" role="tabpanel" aria-labelledby="tab-key">
+      <div class="target-row">
+        <div class="target-char" id="targetChar" aria-label="打つ文字">E</div>
+        <div class="target-meta">
+          <p class="ask">この文字を打ってください</p>
+          <p class="hintline" id="hintLine">符号は隠れています。思い出せなければ「手がかり」。</p>
+          <div class="buffer" id="buffer" aria-label="入力中の符号"><span class="ghost">・・・・</span></div>
+        </div>
+      </div>
+      <p class="feedback" id="feedbackKey" role="status" aria-live="polite"></p>
+      <div class="keyzone">
+        <button class="key" id="telegraphKey" type="button" aria-label="電鍵。短く押すと短点、長く押すと長点">
+          <span class="knob" aria-hidden="true"></span>
+          <span class="klabel">電鍵 — 短く叩く＝・　長く押す＝−（スペースキーでも打てます）</span>
+        </button>
+        <div class="lamp" id="lampKey" aria-hidden="true">信号</div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="btnDot" type="button">・ 短点</button>
+        <button class="btn" id="btnDash" type="button">− 長点</button>
+        <button class="btn" id="btnBack" type="button">ひとつ消す</button>
+        <button class="btn" id="btnClear" type="button">全部消す</button>
+        <button class="btn primary" id="btnSend" type="button">送信する</button>
+        <button class="btn" id="btnHint" type="button">手がかりを見る</button>
+        <button class="btn" id="btnAuto" type="button" aria-pressed="true">間合いで自動送信</button>
+      </div>
+      <p class="note">間合いで自動送信が入っていると、最後の符号から1.4秒あくと自動で送信します。手がかりを見て当てた回は、正解数には入りますが印（正解3回で朱・8回で金）には数えません。間違えた文字は出やすくなります。</p>
+    </section>
+
+    <section class="panel" id="panel-listen" role="tabpanel" aria-labelledby="tab-listen" hidden>
+      <div class="target-row">
+        <div class="lamp" id="lampListen" aria-hidden="true" style="width:96px;height:96px;font-size:14px">信号</div>
+        <div class="target-meta">
+          <p class="ask">信号を聞いて（見て）、文字を選んでください</p>
+          <p class="hintline" id="listenHint">「信号を流す」を押すと、音と光で符号が流れます。何度でも聞き直せます。</p>
+          <div class="controls" style="margin-top:8px">
+            <button class="btn primary" id="btnPlay" type="button">信号を流す</button>
+            <button class="btn" id="btnMute" type="button" aria-pressed="false">音を消す</button>
+          </div>
+        </div>
+      </div>
+      <p class="feedback" id="feedbackListen" role="status" aria-live="polite"></p>
+      <div class="choices" id="choices" aria-label="文字の候補"></div>
+      <p class="note">音が出せない場所では光だけでも読めます。短い光が短点、長い光が長点です。</p>
+    </section>
+
+    <section class="panel" id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
+      <div class="book-head">
+        <h2>文字の帖</h2>
+        <p id="bookSummary"></p>
+      </div>
+      <p class="note" style="margin-top:6px">解放の順番：最初は8文字、正解10回で15文字、25回で全26文字、45回で数字も開きます。印は手がかりなしの正解3回で朱、8回で金。</p>
+      <div class="grid" id="bookGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="btn" id="btnCopy" type="button">記録をコピーする</button>
+    <button class="btn" id="btnReset" type="button">記録を消す</button>
+    <span>記録はこのブラウザに保存されます。Museの工房の作品です。</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ===== 純粋ロジック（Node検証対象） ===== */
+var MORSE = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+  K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+  U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "1":".----","2":"..---","3":"...--","4":"....-","5":".....",
+  "6":"-....","7":"--...","8":"---..","9":"----.","0":"-----"
+};
+var STAGES = [
+  { at:0,  chars:"ETANMISO".split("") },
+  { at:10, chars:"HRDUKGW".split("") },
+  { at:25, chars:"BCFJLPQVXYZ".split("") },
+  { at:45, chars:"1234567890".split("") }
+];
+var RANKS = [
+  { at:0, name:"見習い通信士" }, { at:10, name:"三等通信士" }, { at:25, name:"二等通信士" },
+  { at:50, name:"一等通信士" }, { at:90, name:"通信長" }, { at:150, name:"電信帖の主" }
+];
+function unlockedChars(total){
+  var out = [];
+  for (var i=0;i<STAGES.length;i++) if (total >= STAGES[i].at) out = out.concat(STAGES[i].chars);
+  return out;
+}
+function nextUnlockAt(total){
+  for (var i=0;i<STAGES.length;i++) if (total < STAGES[i].at) return STAGES[i].at;
+  return null;
+}
+function rankFor(total){
+  var cur = RANKS[0], next = null;
+  for (var i=0;i<RANKS.length;i++){
+    if (total >= RANKS[i].at) cur = RANKS[i];
+    else { next = RANKS[i]; break; }
+  }
+  return { name:cur.name, at:cur.at, next:next };
+}
+function stampFor(okNoHint){ return okNoHint >= 8 ? "gold" : (okNoHint >= 3 ? "shu" : null); }
+function pressSymbol(ms){ return ms < 220 ? "." : "-"; }
+function sanitizeState(raw){
+  var s = { v:1, total:0, streak:0, best:0, muted:false, autoSend:true, chars:{} };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return s;
+  function num(x, max){ x = Math.floor(Number(x)); return (isFinite(x) && x > 0) ? Math.min(x, max) : 0; }
+  s.total = num(raw.total, 999999); s.streak = num(raw.streak, 9999); s.best = num(raw.best, 9999);
+  if (s.best < s.streak) s.best = s.streak;
+  s.muted = raw.muted === true;
+  s.autoSend = raw.autoSend !== false;
+  if (raw.chars && typeof raw.chars === "object" && !Array.isArray(raw.chars)){
+    Object.keys(raw.chars).forEach(function(ch){
+      if (!Object.prototype.hasOwnProperty.call(MORSE, ch)) return;
+      var c = raw.chars[ch];
+      if (!c || typeof c !== "object") return;
+      s.chars[ch] = { ok:num(c.ok,99999), ng:num(c.ng,99999), clean:num(c.clean,99999) };
+    });
+  }
+  return s;
+}
+function pickTarget(chars, state, avoid, rand){
+  rand = rand || Math.random;
+  var pool = chars.filter(function(c){ return c !== avoid || chars.length === 1; });
+  var weights = pool.map(function(c){
+    var rec = state.chars[c] || { ok:0, ng:0 };
+    return 1 + Math.max(0, rec.ng * 2 - rec.ok) + (rec.ok === 0 ? 1 : 0);
+  });
+  var sum = weights.reduce(function(a,b){ return a+b; }, 0);
+  var r = rand() * sum;
+  for (var i=0;i<pool.length;i++){ r -= weights[i]; if (r < 0) return pool[i]; }
+  return pool[pool.length-1];
+}
+function prettyCode(code){ return code.split("").map(function(s){ return s === "." ? "・" : "−"; }).join(""); }
+
+/* ===== 画面 ===== */
+var LS_KEY = "denshin-cho-v1";
+function init(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state;
+  try { state = sanitizeState(JSON.parse(localStorage.getItem(LS_KEY) || "null")); }
+  catch(e){ state = sanitizeState(null); }
+  var tape = [];
+  var mode = "key";
+  var targetKey = null, targetListen = null;
+  var buffer = "", hintUsed = false, listenPlayed = false, listenDone = false;
+  var autoTimer = null, pressStart = 0, pressing = false, resetArmed = false;
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function save(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch(e){ toast("保存できませんでした。ブラウザの空き容量を確認してください。"); }
+  }
+  /* 音 */
+  var audioCtx = null, osc = null, gain = null;
+  function ensureAudio(){
+    if (state.muted) return false;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return true;
+    } catch(e){ return false; }
+  }
+  function toneStart(){
+    if (!ensureAudio() || osc) return;
+    osc = audioCtx.createOscillator(); gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = 620;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.012);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
+  }
+  function toneStop(){
+    if (!osc) return;
+    var o = osc, g = gain; osc = null; gain = null;
+    try {
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.03);
+      o.stop(audioCtx.currentTime + 0.05);
+    } catch(e){ try { o.stop(); } catch(e2){} }
+  }
+  function beep(ms, delay){
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        toneStart();
+        setTimeout(function(){ toneStop(); resolve(); }, ms);
+      }, delay || 0);
+    });
+  }
+  function lamp(id, on){ $(id).classList.toggle("on", !!on); }
+
+  function renderStats(){
+    var unlocked = unlockedChars(state.total);
+    var stamps = Object.keys(state.chars).filter(function(c){ return stampFor(state.chars[c].clean); }).length;
+    var nextAt = nextUnlockAt(state.total);
+    $("stats").innerHTML =
+      '<span class="pill">正解 <b>' + state.total + '</b> 回</span>' +
+      '<span class="pill">連続 <b>' + state.streak + '</b>（最長 ' + state.best + '）</span>' +
+      '<span class="pill">開いた文字 <b>' + unlocked.length + '</b> / 36</span>' +
+      '<span class="pill">印 <b>' + stamps + '</b> 個</span>' +
+      (nextAt !== null ? '<span class="pill">次の解放まで あと <b>' + (nextAt - state.total) + '</b> 回</span>'
+                       : '<span class="pill">全文字が開いています</span>');
+    var r = rankFor(state.total);
+    $("rankName").textContent = r.name;
+    if (r.next){
+      $("rankSub").textContent = "次の位「" + r.next.name + "」まで あと" + (r.next.at - state.total) + "回";
+      $("rankBar").style.width = Math.round((state.total - r.at) / (r.next.at - r.at) * 100) + "%";
+    } else {
+      $("rankSub").textContent = "最高の位に届いています";
+      $("rankBar").style.width = "100%";
+    }
+  }
+  function renderTape(){
+    var el = $("tape");
+    if (!tape.length){
+      el.innerHTML = '<span class="empty">まだ通信がありません。電鍵を叩くと、ここに文字と符号が刻まれます。</span>';
+      return;
+    }
+    el.innerHTML = tape.map(function(e){
+      return '<div class="entry ' + (e.ok ? "ok" : "ng") + '"><div class="ch">' + e.ch + '</div>' +
+        '<div class="cd">' + prettyCode(e.code) + '</div><div class="mark">' + (e.ok ? "○" : "×") + '</div></div>';
+    }).join("");
+    el.scrollLeft = el.scrollWidth;
+  }
+  function record(ch, ok, clean){
+    var before = unlockedChars(state.total).length;
+    var rec = state.chars[ch] || (state.chars[ch] = { ok:0, ng:0, clean:0 });
+    if (ok){
+      rec.ok++; if (clean) rec.clean++;
+      state.total++; state.streak++;
+      if (state.streak > state.best) state.best = state.streak;
+    } else {
+      rec.ng++; state.streak = 0;
+    }
+    tape.push({ ch:ch, code:MORSE[ch], ok:ok });
+    if (tape.length > 14) tape.shift();
+    save(); renderStats(); renderTape(); renderBook();
+    var after = unlockedChars(state.total).length;
+    if (after > before) toast("新しい文字が開きました（" + before + " → " + after + "文字）。帖で確かめてください。");
+  }
+  /* 打つ */
+  function newKeyTarget(){
+    targetKey = pickTarget(unlockedChars(state.total), state, targetKey);
+    buffer = ""; hintUsed = false;
+    $("targetChar").textContent = targetKey;
+    $("targetChar").setAttribute("aria-label", "打つ文字 " + targetKey);
+    $("hintLine").textContent = "符号は隠れています。思い出せなければ「手がかり」。";
+    renderBuffer();
+  }
+  function renderBuffer(){
+    $("buffer").innerHTML = buffer ? prettyCode(buffer) : '<span class="ghost">・・・・</span>';
+  }
+  function scheduleAuto(){
+    clearTimeout(autoTimer);
+    if (!state.autoSend || !buffer) return;
+    autoTimer = setTimeout(function(){ if (buffer) send(); }, 1400);
+  }
+  function pushSymbol(sym){
+    if (buffer.length >= 6) { toast("符号が長すぎます。送信するか、消してください。"); return; }
+    buffer += sym; renderBuffer(); scheduleAuto();
+  }
+  function send(){
+    clearTimeout(autoTimer);
+    if (!buffer){ toast("まだ符号がありません。電鍵を叩いてください。"); return; }
+    var ok = buffer === MORSE[targetKey];
+    var fb = $("feedbackKey");
+    if (ok){
+      fb.textContent = "○ " + targetKey + "（" + prettyCode(MORSE[targetKey]) + "）— 届きました。" +
+        (hintUsed ? "手がかり使用のため印には数えません。" : "");
+      fb.className = "feedback ok";
+    } else {
+      fb.textContent = "× " + targetKey + " は " + prettyCode(MORSE[targetKey]) + " です。打った符号は " + prettyCode(buffer) + " でした。";
+      fb.className = "feedback ng";
+    }
+    record(targetKey, ok, ok && !hintUsed);
+    newKeyTarget();
+  }
+  var keyBtn = $("telegraphKey");
+  function pressDown(e){
+    if (pressing) return;
+    if (e && e.cancelable) e.preventDefault();
+    pressing = true; pressStart = performance.now();
+    keyBtn.classList.add("down"); lamp("lampKey", true); toneStart();
+    clearTimeout(autoTimer);
+  }
+  function pressUp(){
+    if (!pressing) return;
+    pressing = false;
+    var ms = performance.now() - pressStart;
+    keyBtn.classList.remove("down"); lamp("lampKey", false); toneStop();
+    pushSymbol(pressSymbol(ms));
+  }
+  keyBtn.addEventListener("pointerdown", pressDown);
+  window.addEventListener("pointerup", pressUp);
+  keyBtn.addEventListener("pointerleave", function(){ if (pressing) pressUp(); });
+  keyBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("keydown", function(e){
+    if (mode !== "key" || e.repeat) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.code === "Space" && (e.target === document.body || e.target === keyBtn)){
+      pressDown(e);
+    } else if (e.key === "."){ pushSymbol("."); }
+    else if (e.key === "-"){ pushSymbol("-"); }
+    else if (e.key === "Backspace"){ buffer = buffer.slice(0,-1); renderBuffer(); scheduleAuto(); }
+    else if (e.key === "Enter" && e.target === document.body){ send(); }
+  });
+  document.addEventListener("keyup", function(e){
+    if (mode === "key" && e.code === "Space" && pressing) pressUp();
+  });
+  $("btnDot").addEventListener("click", function(){ pushSymbol("."); });
+  $("btnDash").addEventListener("click", function(){ pushSymbol("-"); });
+  $("btnBack").addEventListener("click", function(){ buffer = buffer.slice(0,-1); renderBuffer(); scheduleAuto(); });
+  $("btnClear").addEventListener("click", function(){ buffer = ""; renderBuffer(); clearTimeout(autoTimer); });
+  $("btnSend").addEventListener("click", send);
+  $("btnHint").addEventListener("click", function(){
+    hintUsed = true;
+    $("hintLine").textContent = targetKey + " は " + prettyCode(MORSE[targetKey]) + " です。見ながら打ってみてください。";
+  });
+  var autoBtn = $("btnAuto");
+  function renderAuto(){ autoBtn.setAttribute("aria-pressed", state.autoSend ? "true" : "false"); }
+  autoBtn.addEventListener("click", function(){
+    state.autoSend = !state.autoSend; save(); renderAuto();
+    toast(state.autoSend ? "間合いで自動送信を入れました。" : "自動送信を切りました。「送信する」で送ってください。");
+    scheduleAuto();
+  });
+  /* 聞く */
+  function newListenTarget(){
+    var unlocked = unlockedChars(state.total);
+    targetListen = pickTarget(unlocked, state, targetListen);
+    listenPlayed = false; listenDone = false;
+    var others = unlocked.filter(function(c){ return c !== targetListen; });
+    var picks = [targetListen];
+    while (picks.length < Math.min(4, unlocked.length)){
+      var c = others[Math.floor(Math.random() * others.length)];
+      if (picks.indexOf(c) < 0) picks.push(c);
+    }
+    picks.sort(function(){ return Math.random() - 0.5; });
+    $("choices").innerHTML = picks.map(function(c){
+      return '<button class="choice" type="button" data-ch="' + c + '" aria-label="候補 ' + c + '">' + c + '</button>';
+    }).join("");
+    Array.prototype.forEach.call($("choices").querySelectorAll(".choice"), function(btn){
+      btn.addEventListener("click", function(){ chooseListen(btn); });
+    });
+    $("listenHint").textContent = "「信号を流す」を押すと、音と光で符号が流れます。何度でも聞き直せます。";
+  }
+  function chooseListen(btn){
+    if (listenDone) return;
+    if (!listenPlayed){ toast("まず「信号を流す」で聞いてください。"); return; }
+    listenDone = true;
+    var ch = btn.getAttribute("data-ch");
+    var ok = ch === targetListen;
+    Array.prototype.forEach.call($("choices").querySelectorAll(".choice"), function(b){
+      b.disabled = true;
+      if (b.getAttribute("data-ch") === targetListen) b.classList.add("correct");
+      else if (b === btn && !ok) b.classList.add("wrong");
+    });
+    var fb = $("feedbackListen");
+    fb.textContent = ok
+      ? "○ " + targetListen + "（" + prettyCode(MORSE[targetListen]) + "）— 聞き取れました。"
+      : "× 正解は " + targetListen + "（" + prettyCode(MORSE[targetListen]) + "）でした。";
+    fb.className = "feedback " + (ok ? "ok" : "ng");
+    record(targetListen, ok, ok);
+    setTimeout(function(){ if (mode === "listen") newListenTarget(); }, 1600);
+  }
+  var playing = false;
+  $("btnPlay").addEventListener("click", function(){
+    if (playing) return;
+    playing = true; listenPlayed = true;
+    var code = MORSE[targetListen].split("");
+    var chain = Promise.resolve();
+    code.forEach(function(sym){
+      var ms = sym === "." ? 130 : 390;
+      chain = chain.then(function(){
+        lamp("lampListen", true);
+        return beep(ms, 0).then(function(){
+          lamp("lampListen", false);
+          return new Promise(function(r){ setTimeout(r, 140); });
+        });
+      });
+    });
+    chain.then(function(){ playing = false; });
+  });
+  var muteBtn = $("btnMute");
+  function renderMute(){
+    muteBtn.setAttribute("aria-pressed", state.muted ? "true" : "false");
+    muteBtn.textContent = state.muted ? "音を出す" : "音を消す";
+  }
+  muteBtn.addEventListener("click", function(){
+    state.muted = !state.muted; save(); renderMute();
+    if (state.muted) toneStop();
+    toast(state.muted ? "音を消しました。光で読んでください。" : "音を出します。");
+  });
+  /* 帖 */
+  function renderBook(){
+    var unlocked = unlockedChars(state.total);
+    var order = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890".split("");
+    var shu = 0, gold = 0;
+    $("bookGrid").innerHTML = order.map(function(ch){
+      var rec = state.chars[ch] || { ok:0, ng:0, clean:0 };
+      var stamp = stampFor(rec.clean);
+      if (stamp === "shu") shu++; if (stamp === "gold") gold++;
+      if (unlocked.indexOf(ch) < 0){
+        var at = null;
+        for (var i=0;i<STAGES.length;i++) if (STAGES[i].chars.indexOf(ch) >= 0) at = STAGES[i].at;
+        return '<div class="cell locked"><div class="ch">？</div><div class="cd">正解' + at + '回で開く</div>' +
+          '<div class="rec">まだ開いていません</div></div>';
+      }
+      return '<div class="cell">' +
+        (stamp ? '<span class="stamp ' + stamp + '" aria-label="' + (stamp === "gold" ? "金の印" : "朱の印") + '">' + (stamp === "gold" ? "金" : "朱") + '</span>' : "") +
+        '<div class="ch">' + ch + '</div><div class="cd">' + prettyCode(MORSE[ch]) + '</div>' +
+        '<div class="rec">正解 ' + rec.ok + ' ・ 間違い ' + rec.ng + '</div></div>';
+    }).join("");
+    $("bookSummary").textContent = "開いた文字 " + unlocked.length + " / 36 ・ 朱の印 " + shu + " ・ 金の印 " + gold;
+  }
+  /* タブ */
+  function setMode(next){
+    mode = next;
+    ["key","listen","book"].forEach(function(m){
+      $("tab-" + m).setAttribute("aria-selected", m === next ? "true" : "false");
+      $("panel-" + m).hidden = m !== next;
+    });
+    if (next === "book") renderBook();
+  }
+  ["key","listen","book"].forEach(function(m){
+    $("tab-" + m).addEventListener("click", function(){ setMode(m); });
+  });
+  /* 記録 */
+  $("btnCopy").addEventListener("click", function(){
+    var unlocked = unlockedChars(state.total);
+    var lines = ["電信帖の記録", "位: " + rankFor(state.total).name,
+      "正解 " + state.total + "回 / 連続最長 " + state.best + " / 開いた文字 " + unlocked.length + "/36"];
+    unlocked.forEach(function(ch){
+      var rec = state.chars[ch];
+      if (rec && (rec.ok || rec.ng)) lines.push(ch + " " + prettyCode(MORSE[ch]) + " 正解" + rec.ok + " 間違い" + rec.ng);
+    });
+    var text = lines.join("\n");
+    function done(){ toast("記録をコピーしました。"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ toast("コピーできませんでした。"); });
+    } else toast("このブラウザではコピーできませんでした。");
+  });
+  var resetBtn = $("btnReset");
+  resetBtn.addEventListener("click", function(){
+    if (!resetArmed){
+      resetArmed = true; resetBtn.textContent = "本当に消す（もう一度押す）";
+      setTimeout(function(){ resetArmed = false; resetBtn.textContent = "記録を消す"; }, 4000);
+      return;
+    }
+    resetArmed = false; resetBtn.textContent = "記録を消す";
+    state = sanitizeState(null); tape = [];
+    save(); renderStats(); renderTape(); renderAuto(); renderMute();
+    newKeyTarget(); newListenTarget(); renderBook();
+    $("feedbackKey").textContent = ""; $("feedbackListen").textContent = "";
+    toast("記録を消しました。最初から打ち直せます。");
+  });
+  renderStats(); renderTape(); renderAuto(); renderMute();
+  newKeyTarget(); newListenTarget(); renderBook();
+}
+if (typeof document !== "undefined" && document.getElementById) init();
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
