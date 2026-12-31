@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2b2119">
-<meta name="description" content="モールス信号を打って・聞いて覚える電信帖。電鍵を叩く長さで短点と長点、紙テープに残る通信記録、文字の解放と朱・金の印、位6段階。">
+<meta name="description" content="モールス信号を打って・聞いて覚える電信帖。単字と単語（SOSなど）の打鍵、WPMの記録、紙テープに残る通信記録、文字の解放と朱・金の印、位6段階。">
 <title>電信帖（Denshin-chō）— 打って、聞いて、覚えるモールス</title>
 <style>
 :root{
@@ -98,6 +98,24 @@ h1 .en{display:block;font-size:13px;letter-spacing:.28em;color:var(--muted);font
 .btn[aria-pressed="true"]{background:var(--walnut);border-color:var(--brass);color:var(--brass)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .note{color:var(--muted);font-size:14px;margin-top:14px}
+.mode-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.word-area{margin-bottom:16px}
+.word-area[hidden]{display:none}
+.word-chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-variant-numeric:tabular-nums}
+.chip small{color:var(--muted);margin-left:6px}
+.chip[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
+.chip[aria-pressed="true"] small{color:var(--brass-ink)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.word-progress{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.word-progress span{width:44px;height:52px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-s);
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:26px;color:var(--muted);background:var(--bg)}
+.word-progress span.done{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.word-progress span.now{border-color:var(--brass);color:var(--brass);box-shadow:inset 0 -3px 0 var(--brass)}
+.custom-word{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.custom-word label{color:var(--muted);font-size:14px}
+.custom-word input{min-height:48px;padding:10px 14px;border-radius:var(--r-m);border:1px solid var(--line);
+  background:var(--bg);color:var(--text);font:inherit;font-size:16px;text-transform:uppercase;width:180px;letter-spacing:.14em}
 .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
 .choice{min-height:72px;font-size:34px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;border-radius:var(--r-m);
   border:1px solid var(--line);background:var(--surface-2);color:var(--paper)}
@@ -165,6 +183,20 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;display:flex;flex-wrap:
     </div>
 
     <section class="panel" id="panel-key" role="tabpanel" aria-labelledby="tab-key">
+      <div class="mode-toggle" role="group" aria-label="打つ稽古の種類">
+        <button class="btn" id="btnModeSingle" type="button" aria-pressed="true">単字を打つ</button>
+        <button class="btn" id="btnModeWord" type="button" aria-pressed="false">単語を打つ</button>
+      </div>
+      <div class="word-area" id="wordArea" hidden>
+        <div class="word-chips" id="wordChips" aria-label="打つ単語"></div>
+        <div class="word-progress" id="wordProgress" aria-label="単語の進み具合"></div>
+        <div class="custom-word">
+          <label for="customWord">自分の単語（英数字2〜10文字）</label>
+          <input id="customWord" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例 MUSE">
+          <button class="btn" id="btnCustomWord" type="button">この単語で打つ</button>
+        </div>
+        <p class="note">最初の符号を打った瞬間から計ります。速さは標準語PARIS（50単位）換算のWPMの目安です。間違えた文字はその場で打ち直し、符号が手がかりとして出ます。</p>
+      </div>
       <div class="target-row">
         <div class="target-char" id="targetChar" aria-label="打つ文字">E</div>
         <div class="target-meta">
@@ -190,7 +222,7 @@ footer{margin-top:32px;color:var(--muted);font-size:14px;display:flex;flex-wrap:
         <button class="btn" id="btnHint" type="button">手がかりを見る</button>
         <button class="btn" id="btnAuto" type="button" aria-pressed="true">間合いで自動送信</button>
       </div>
-      <p class="note">間合いで自動送信が入っていると、最後の符号から1.4秒あくと自動で送信します。手がかりを見て当てた回は、正解数には入りますが印（正解3回で朱・8回で金）には数えません。間違えた文字は出やすくなります。</p>
+      <p class="note">間合いで自動送信が入っていると、最後の符号から1.4秒あくと自動で送信します。手がかりを見て当てた回は、正解数には入りますが印（正解3回で朱・8回で金）には数えません。間違えた文字は出やすくなります。「単語を打つ」ではSOSなどの単語を通しで打ち、速さ（WPM）を記録できます。</p>
     </section>
 
     <section class="panel" id="panel-listen" role="tabpanel" aria-labelledby="tab-listen" hidden>
@@ -267,11 +299,24 @@ function rankFor(total){
 function stampFor(okNoHint){ return okNoHint >= 8 ? "gold" : (okNoHint >= 3 ? "shu" : null); }
 function pressSymbol(ms){ return ms < 220 ? "." : "-"; }
 function sanitizeState(raw){
-  var s = { v:1, total:0, streak:0, best:0, muted:false, autoSend:true, chars:{} };
+  var s = { v:1, total:0, streak:0, best:0, muted:false, autoSend:true, chars:{}, wordTotal:0, bestWpm:0, words:{} };
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return s;
   function num(x, max){ x = Math.floor(Number(x)); return (isFinite(x) && x > 0) ? Math.min(x, max) : 0; }
   s.total = num(raw.total, 999999); s.streak = num(raw.streak, 9999); s.best = num(raw.best, 9999);
   if (s.best < s.streak) s.best = s.streak;
+  s.wordTotal = num(raw.wordTotal, 99999);
+  var bw = Number(raw.bestWpm);
+  s.bestWpm = (isFinite(bw) && bw > 0) ? Math.min(Math.round(bw * 10) / 10, 200) : 0;
+  if (raw.words && typeof raw.words === "object" && !Array.isArray(raw.words)){
+    Object.keys(raw.words).forEach(function(w){
+      if (!validWord(w)) return;
+      var r = raw.words[w];
+      if (!r || typeof r !== "object") return;
+      var b = Number(r.best);
+      s.words[w] = { done:num(r.done,99999),
+        best:(isFinite(b) && b > 0) ? Math.min(Math.round(b * 10) / 10, 200) : 0 };
+    });
+  }
   s.muted = raw.muted === true;
   s.autoSend = raw.autoSend !== false;
   if (raw.chars && typeof raw.chars === "object" && !Array.isArray(raw.chars)){
@@ -296,6 +341,32 @@ function pickTarget(chars, state, avoid, rand){
   for (var i=0;i<pool.length;i++){ r -= weights[i]; if (r < 0) return pool[i]; }
   return pool[pool.length-1];
 }
+var WORDS = [
+  { w:"SOS", ja:"救難信号" }, { w:"SEA", ja:"海" }, { w:"MOON", ja:"月" },
+  { w:"NOTE", ja:"手紙・音符" }, { w:"TIME", ja:"時間" }, { w:"MORSE", ja:"モールス" },
+  { w:"RADIO", ja:"ラジオ" }, { w:"MUSE", ja:"ミューズ" }, { w:"SIGNAL", ja:"信号" },
+  { w:"HELLO", ja:"こんにちは" }, { w:"TOKYO", ja:"東京" }, { w:"JAPAN", ja:"日本" }
+];
+function wordAvailable(word, total){
+  var open = unlockedChars(total);
+  return word.split("").every(function(c){ return open.indexOf(c) >= 0; });
+}
+function wordUnits(word){
+  var units = 0;
+  word.split("").forEach(function(ch, i){
+    var code = MORSE[ch] || "";
+    code.split("").forEach(function(sym){ units += sym === "." ? 1 : 3; });
+    units += Math.max(0, code.length - 1);      /* 文字内の間 */
+    if (i > 0) units += 3;                       /* 文字の間 */
+  });
+  return units;
+}
+function wpmFor(word, elapsedMs){
+  if (!(elapsedMs > 0)) return 0;
+  var wpm = (wordUnits(word) / 50) / (elapsedMs / 60000);
+  return Math.round(wpm * 10) / 10;
+}
+function validWord(w){ return /^[A-Z0-9]{2,10}$/.test(w || ""); }
 function prettyCode(code){ return code.split("").map(function(s){ return s === "." ? "・" : "−"; }).join(""); }
 
 /* ===== 画面 ===== */
@@ -310,6 +381,7 @@ function init(){
   var targetKey = null, targetListen = null;
   var buffer = "", hintUsed = false, listenPlayed = false, listenDone = false;
   var autoTimer = null, pressStart = 0, pressing = false, resetArmed = false;
+  var keyMode = "single", word = "SOS", wordPos = 0, wordStart = 0, wordMiss = 0;
 
   var toastTimer = null;
   function toast(msg){
@@ -365,6 +437,8 @@ function init(){
       '<span class="pill">連続 <b>' + state.streak + '</b>（最長 ' + state.best + '）</span>' +
       '<span class="pill">開いた文字 <b>' + unlocked.length + '</b> / 36</span>' +
       '<span class="pill">印 <b>' + stamps + '</b> 個</span>' +
+      '<span class="pill">単語 <b>' + state.wordTotal + '</b> 回' +
+        (state.bestWpm ? ' ・ 最高 <b>' + state.bestWpm.toFixed(1) + '</b> WPM' : '') + '</span>' +
       (nextAt !== null ? '<span class="pill">次の解放まで あと <b>' + (nextAt - state.total) + '</b> 回</span>'
                        : '<span class="pill">全文字が開いています</span>');
     var r = rankFor(state.total);
@@ -424,11 +498,13 @@ function init(){
   }
   function pushSymbol(sym){
     if (buffer.length >= 6) { toast("符号が長すぎます。送信するか、消してください。"); return; }
+    if (keyMode === "word" && !wordStart) wordStart = performance.now();
     buffer += sym; renderBuffer(); scheduleAuto();
   }
   function send(){
     clearTimeout(autoTimer);
     if (!buffer){ toast("まだ符号がありません。電鍵を叩いてください。"); return; }
+    if (keyMode === "word"){ sendWordLetter(); return; }
     var ok = buffer === MORSE[targetKey];
     var fb = $("feedbackKey");
     if (ok){
@@ -442,6 +518,110 @@ function init(){
     record(targetKey, ok, ok && !hintUsed);
     newKeyTarget();
   }
+  /* 単語 */
+  function renderWordChips(){
+    $("wordChips").innerHTML = WORDS.map(function(item){
+      var open = wordAvailable(item.w, state.total);
+      var rec = state.words[item.w];
+      var sub = !open ? "未解放" : (rec && rec.done ? rec.done + "回・最高" + rec.best.toFixed(1) + "WPM" : item.ja);
+      return '<button class="chip" type="button" data-word="' + item.w + '" aria-pressed="' +
+        (word === item.w ? "true" : "false") + '"' + (open ? "" : " disabled") +
+        ' aria-label="単語 ' + item.w + '（' + item.ja + '）' + (open ? "" : "、まだ解放されていません") + '">' +
+        item.w + '<small>' + sub + '</small></button>';
+    }).join("");
+    Array.prototype.forEach.call($("wordChips").querySelectorAll(".chip"), function(btn){
+      btn.addEventListener("click", function(){ startWord(btn.getAttribute("data-word")); });
+    });
+  }
+  function renderWordProgress(){
+    $("wordProgress").innerHTML = word.split("").map(function(ch, i){
+      var cls = i < wordPos ? "done" : (i === wordPos ? "now" : "");
+      return '<span class="' + cls + '">' + ch + '</span>';
+    }).join("");
+    $("wordProgress").setAttribute("aria-label",
+      "単語 " + word + "、" + word.length + "文字中" + wordPos + "文字打ち終えました");
+  }
+  function startWord(w){
+    word = w; wordPos = 0; wordStart = 0; wordMiss = 0;
+    buffer = ""; hintUsed = false;
+    targetKey = word.charAt(0);
+    $("targetChar").textContent = targetKey;
+    $("targetChar").setAttribute("aria-label", "打つ文字 " + targetKey + "（単語 " + word + " の1文字目）");
+    $("hintLine").textContent = "単語「" + word + "」を通しで打ってください。符号は隠れています。";
+    renderBuffer(); renderWordChips(); renderWordProgress();
+  }
+  function sendWordLetter(){
+    var ch = word.charAt(wordPos);
+    var ok = buffer === MORSE[ch];
+    var fb = $("feedbackKey");
+    if (!ok){
+      wordMiss++;
+      fb.textContent = "× " + ch + " は " + prettyCode(MORSE[ch]) + " です。打った符号は " +
+        prettyCode(buffer) + " でした。同じ文字を打ち直してください。";
+      fb.className = "feedback ng";
+      $("hintLine").textContent = ch + " は " + prettyCode(MORSE[ch]) + " です。";
+      hintUsed = true;
+      record(ch, false, false);
+      buffer = ""; renderBuffer();
+      return;
+    }
+    record(ch, true, !hintUsed);
+    wordPos++; buffer = ""; hintUsed = false;
+    if (wordPos < word.length){
+      targetKey = word.charAt(wordPos);
+      $("targetChar").textContent = targetKey;
+      $("targetChar").setAttribute("aria-label",
+        "打つ文字 " + targetKey + "（単語 " + word + " の" + (wordPos + 1) + "文字目）");
+      $("hintLine").textContent = "符号は隠れています。思い出せなければ「手がかり」。";
+      fb.textContent = "○ " + ch + " — 次は " + targetKey + " です。";
+      fb.className = "feedback ok";
+      renderBuffer(); renderWordProgress();
+      return;
+    }
+    var elapsed = wordStart ? performance.now() - wordStart : 0;
+    var wpm = wpmFor(word, elapsed);
+    var rec = state.words[word] || (state.words[word] = { done:0, best:0 });
+    var isBest = wpm > rec.best;
+    rec.done++; if (isBest) rec.best = wpm;
+    state.wordTotal++;
+    if (wpm > state.bestWpm) state.bestWpm = wpm;
+    save(); renderStats();
+    fb.textContent = "○ 単語「" + word + "」を打ち終えました。" +
+      (elapsed / 1000).toFixed(1) + "秒・" + wpm.toFixed(1) + " WPM" +
+      (wordMiss ? "（打ち直し" + wordMiss + "回）" : "（打ち直しなし）") +
+      (isBest ? "。この単語の自己ベストです。" : "。自己ベストは" + rec.best.toFixed(1) + " WPMです。") +
+      "もう一度同じ単語を打てます。";
+    fb.className = "feedback ok";
+    renderWordProgress();
+    var finished = word;
+    setTimeout(function(){ if (keyMode === "word" && word === finished) startWord(finished); }, 900);
+  }
+  function setKeyMode(next){
+    keyMode = next;
+    $("btnModeSingle").setAttribute("aria-pressed", next === "single" ? "true" : "false");
+    $("btnModeWord").setAttribute("aria-pressed", next === "word" ? "true" : "false");
+    $("wordArea").hidden = next !== "word";
+    clearTimeout(autoTimer);
+    if (next === "word") startWord(wordAvailable(word, state.total) || validWord(word) ? word : "SOS");
+    else newKeyTarget();
+  }
+  $("btnModeSingle").addEventListener("click", function(){ setKeyMode("single"); });
+  $("btnModeWord").addEventListener("click", function(){ setKeyMode("word"); });
+  function submitCustomWord(){
+    var w = $("customWord").value.trim().toUpperCase();
+    if (!validWord(w)){
+      toast("英数字2〜10文字で入れてください（例: MUSE）。");
+      $("customWord").focus();
+      return;
+    }
+    if (keyMode !== "word") setKeyMode("word");
+    startWord(w);
+    toast("単語「" + w + "」を打ちます。解放前の文字も含められます。");
+  }
+  $("btnCustomWord").addEventListener("click", submitCustomWord);
+  $("customWord").addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); submitCustomWord(); }
+  });
   var keyBtn = $("telegraphKey");
   function pressDown(e){
     if (pressing) return;
@@ -597,6 +777,11 @@ function init(){
     var unlocked = unlockedChars(state.total);
     var lines = ["電信帖の記録", "位: " + rankFor(state.total).name,
       "正解 " + state.total + "回 / 連続最長 " + state.best + " / 開いた文字 " + unlocked.length + "/36"];
+    if (state.wordTotal) lines.push("単語 " + state.wordTotal + "回 / 最高 " + state.bestWpm.toFixed(1) + " WPM");
+    Object.keys(state.words).sort().forEach(function(w){
+      var r = state.words[w];
+      if (r.done) lines.push("単語 " + w + " " + r.done + "回 最高" + r.best.toFixed(1) + "WPM");
+    });
     unlocked.forEach(function(ch){
       var rec = state.chars[ch];
       if (rec && (rec.ok || rec.ng)) lines.push(ch + " " + prettyCode(MORSE[ch]) + " 正解" + rec.ok + " 間違い" + rec.ng);
@@ -617,11 +802,13 @@ function init(){
     resetArmed = false; resetBtn.textContent = "記録を消す";
     state = sanitizeState(null); tape = [];
     save(); renderStats(); renderTape(); renderAuto(); renderMute();
-    newKeyTarget(); newListenTarget(); renderBook();
+    word = "SOS"; renderWordChips();
+    if (keyMode === "word") startWord("SOS"); else newKeyTarget();
+    newListenTarget(); renderBook();
     $("feedbackKey").textContent = ""; $("feedbackListen").textContent = "";
     toast("記録を消しました。最初から打ち直せます。");
   });
-  renderStats(); renderTape(); renderAuto(); renderMute();
+  renderStats(); renderTape(); renderAuto(); renderMute(); renderWordChips();
   newKeyTarget(); newListenTarget(); renderBook();
 }
 if (typeof document !== "undefined" && document.getElementById) init();
